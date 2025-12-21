@@ -1,0 +1,5 @@
+robotframework==6.1.1
+robotframework-requests==0.9.4
+robotframework-jsonlibrary==0.5
+robotframework-collections==0.0.1
+python-dotenv==1.0.0

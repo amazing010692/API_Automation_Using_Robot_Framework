@@ -1,0 +1,29 @@
+# Robot Framework outputs
+log.html
+output.xml
+report.html
+*.log
+results/
+
+# Environment files
+.env
+*.env
+
+# Python virtual environment
+venv/
+env/
+ENV/
+.venv/
+
+# IDE files
+.vscode/
+.idea/
+*.pyc
+__pycache__/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Test data with sensitive info
+**/test_data/sensitive/
