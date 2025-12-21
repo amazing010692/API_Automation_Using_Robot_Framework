@@ -26,6 +26,8 @@ API_Automation_Using_Robot_Framework/
 ├── results/                   # Test execution results
 ├── .gitignore                # Git ignore rules
 ├── requirements.txt          # Python dependencies
+├── run_tests.bat             # Windows test runner script
+├── run_tests.sh              # Linux/Mac test runner script
 └── README.md                 # This file
 ```
 
@@ -51,12 +53,23 @@ git clone <repository-url>
 cd API_Automation_Using_Robot_Framework
 ```
 
-### 2. Install dependencies
+### 2. Create virtual environment (recommended)
+```bash
+# Windows
+python -m venv venv
+venv\Scripts\activate
+
+# Linux/Mac
+python3 -m venv venv
+source venv/bin/activate
+```
+
+### 3. Install dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Configure environment
+### 4. Configure environment
 ```bash
 # Copy the template
 cp config/env.template .env
@@ -65,7 +78,7 @@ cp config/env.template .env
 # Never commit .env to version control
 ```
 
-### 4. Set environment variables (alternative to .env)
+### 5. Set environment variables (alternative to .env)
 ```bash
 # Windows
 set ENVIRONMENT=dev
@@ -78,17 +91,29 @@ export API_TOKEN=your_token_here
 
 ## Running Tests
 
-### Run all tests
+### Quick Start (Recommended)
+```bash
+# Windows
+run_tests.bat
+
+# Linux/Mac
+chmod +x run_tests.sh
+./run_tests.sh
+```
+
+### Manual Execution
+
+#### Run all tests
 ```bash
 robot --outputdir results tests/
 ```
 
-### Run specific test suite
+#### Run specific test suite
 ```bash
 robot --outputdir results tests/weather_api_tests.robot
 ```
 
-### Run tests by tags
+#### Run tests by tags
 ```bash
 # Run smoke tests only
 robot --outputdir results --include smoke tests/
@@ -112,7 +137,7 @@ robot --outputdir results --include data-driven tests/
 robot --outputdir results --exclude negative tests/
 ```
 
-### Run tests for specific environment
+#### Run tests for specific environment
 ```bash
 # Windows
 set ENVIRONMENT=staging
@@ -125,9 +150,11 @@ ENVIRONMENT=staging robot --outputdir results tests/
 ## Test Reports
 
 After execution, view reports in the `results/` directory:
-- `report.html` - High-level test report
-- `log.html` - Detailed execution log
-- `output.xml` - Machine-readable results
+- `report.html` - High-level test report with pass/fail summary
+- `log.html` - Detailed execution log with step-by-step information
+- `output.xml` - Machine-readable results for CI/CD integration
+
+**Note**: These files are automatically generated and should not be committed to version control.
 
 ## Writing New Tests
 

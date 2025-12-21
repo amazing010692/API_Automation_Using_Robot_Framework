@@ -27,3 +27,6 @@ Thumbs.db
 
 # Test data with sensitive info
 **/test_data/sensitive/
+
+# Batch files execution logs
+*.bat.log

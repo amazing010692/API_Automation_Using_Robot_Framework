@@ -1,0 +1,1 @@
+@echo off\necho Starting API Test Automation...\necho.\n\nif not exist \"results\" mkdir results\n\necho Running all tests...\nrobot --outputdir results tests/\n\necho.\necho Test execution completed!\necho Check results folder for reports.\npause
