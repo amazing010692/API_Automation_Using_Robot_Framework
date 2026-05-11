@@ -3,7 +3,8 @@ log.html
 output.xml
 report.html
 *.log
-results/
+results/*
+!results/.gitkeep
 
 # Environment files
 .env

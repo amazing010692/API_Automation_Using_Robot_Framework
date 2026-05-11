@@ -1,1 +1,61 @@
-*** Settings ***\nDocumentation    Data-driven tests using external test data\nResource         ../resources/common.robot\nLibrary          OperatingSystem\nLibrary          JSONLibrary\nTest Setup       Create API Session    ${BASE_URL}\nTest Teardown    Delete All Sessions\n\n*** Variables ***\n${TEST_DATA_DIR}    ${CURDIR}/../test_data\n${USERS_ENDPOINT}    /users\n\n*** Test Cases ***\nCreate Users From Test Data\n    [Documentation]    Create multiple users using data from JSON file\n    [Tags]    data-driven    post    users\n    \n    ${users_data}=    Load JSON From File    ${TEST_DATA_DIR}/users.json\n    \n    FOR    ${user}    IN    @{users_data}\n        ${response}=    Send POST Request    ${USERS_ENDPOINT}    ${user}\n        Validate Response Status    ${response}    201\n        Should Be Equal    ${response.json()['name']}    ${user['name']}\n        Should Be Equal    ${response.json()['email']}    ${user['email']}\n        Log    Created user: ${user['name']}\n    END\n\nValidate Invalid User Data\n    [Documentation]    Test invalid user data scenarios from JSON file\n    [Tags]    data-driven    negative    post    users\n    \n    ${invalid_data}=    Load JSON From File    ${TEST_DATA_DIR}/invalid_users.json\n    \n    FOR    ${test_case}    IN    @{invalid_data}\n        Log    Testing: ${test_case['description']}\n        ${response}=    Send POST Request    ${USERS_ENDPOINT}    ${test_case['data']}\n        \n        # JSONPlaceholder accepts most data, so we check it was created\n        # In real API, this would validate the expected error status\n        Validate Response Status    ${response}    201\n        Log    Test case completed: ${test_case['description']}\n    END\n\nBulk User Operations\n    [Documentation]    Perform bulk operations on multiple users\n    [Tags]    data-driven    bulk    users\n    \n    # Get all users\n    ${response}=    Send GET Request    ${USERS_ENDPOINT}\n    Validate Response Status    ${response}    200\n    ${users}=    Set Variable    ${response.json()}\n    \n    # Validate each user has required fields\n    FOR    ${user}    IN    @{users}\n        Should Contain    ${user}    id\n        Should Contain    ${user}    name\n        Should Contain    ${user}    email\n        Should Not Be Empty    ${user['name']}\n        Should Not Be Empty    ${user['email']}\n    END\n    \n    Log    Validated ${len($users)} users successfully
+*** Settings ***
+Documentation    Data-driven tests using external JSON test data files.
+...              Demonstrates how to iterate over test data for bulk operations.
+Resource         ../resources/common.robot
+Library          OperatingSystem
+Library          JSONLibrary
+Test Setup       Create API Session    ${BASE_URL}
+Test Teardown    Delete All Sessions
+
+*** Variables ***
+${TEST_DATA_DIR}     ${CURDIR}/../test_data
+${USERS_ENDPOINT}    /users
+
+*** Test Cases ***
+Create Users From Test Data
+    [Documentation]    Create multiple users using data from JSON file
+    [Tags]    data-driven    post    users
+
+    ${users_data}=    Load JSON From File    ${TEST_DATA_DIR}/users.json
+
+    FOR    ${user}    IN    @{users_data}
+        ${response}=    Send POST Request    ${USERS_ENDPOINT}    ${user}
+        Validate Response Status    ${response}    201
+        Validate JSON Field    ${response}    name    ${user['name']}
+        Validate JSON Field    ${response}    email    ${user['email']}
+        Log    Created user: ${user['name']}
+    END
+
+Validate Invalid User Data
+    [Documentation]    Test invalid user data scenarios from JSON file
+    [Tags]    data-driven    negative    post    users
+
+    ${invalid_data}=    Load JSON From File    ${TEST_DATA_DIR}/invalid_users.json
+
+    FOR    ${test_case}    IN    @{invalid_data}
+        Log    Testing: ${test_case['description']}
+        ${response}=    Send POST Request    ${USERS_ENDPOINT}    ${test_case['data']}
+
+        # JSONPlaceholder accepts most data (returns 201)
+        # In a real API, this would validate expected_status from test data
+        Validate Response Status    ${response}    201
+        Log    Test case completed: ${test_case['description']}
+    END
+
+Bulk User Validation
+    [Documentation]    Validate all users have required fields and non-empty values
+    [Tags]    data-driven    bulk    users    regression
+
+    ${response}=    Send GET Request    ${USERS_ENDPOINT}
+    Validate Response Status    ${response}    200
+    ${users}=    Set Variable    ${response.json()}
+
+    FOR    ${user}    IN    @{users}
+        Dictionary Should Contain Key    ${user}    id
+        Dictionary Should Contain Key    ${user}    name
+        Dictionary Should Contain Key    ${user}    email
+        Should Not Be Empty    ${user['name']}
+        Should Not Be Empty    ${user['email']}
+    END
+
+    Log    Validated ${users.__len__()} users successfully
