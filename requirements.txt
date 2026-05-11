@@ -2,4 +2,4 @@ robotframework==6.1.1
 robotframework-requests==0.9.4
 robotframework-jsonlibrary==0.5
 robotframework-jsonschema==1.0
-python-dotenv==1.0.0
+python-dotenv==1.2.2
